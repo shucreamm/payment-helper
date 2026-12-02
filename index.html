@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>결제 업무 도우미</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f2;--card:#fff;--tx:#1c1c1a;--mu:#6b6a65;--bd:#e2e0d9;--ac:#0f5e4a;--acbg:#e3f1ec;--acfg:#fff;--wn:#a15c00;--wnbg:#fdf0dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#161615;--card:#212120;--tx:#efeee9;--mu:#a3a199;--bd:#37362f;--ac:#6fd3b5;--acbg:#173a30;--acfg:#10201b;--wn:#f0b45a;--wnbg:#3a2b12}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#161615;--card:#212120;--tx:#efeee9;--mu:#a3a199;--bd:#37362f;--ac:#6fd3b5;--acbg:#173a30;--acfg:#10201b;--wn:#f0b45a;--wnbg:#3a2b12}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 10px}
+.sub,.note{color:var(--mu);font-size:12px}
+.sub{font-size:13px;margin:0 0 16px}
+.wrap{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:640px){.wrap{grid-template-columns:1fr 1fr;align-items:start}.stick{position:sticky;top:12px}}
+@media (min-width:640px) and (max-width:899px){.sum{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+input[type=text],select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+textarea{line-height:1.6;resize:vertical;min-height:260px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--tx);margin:0;padding:5px 0}
+.chk input{width:18px;height:18px}
+.seg,.chips,.btns{display:flex;flex-wrap:wrap;gap:8px}
+.seg{margin-bottom:14px}
+.seg button{flex:1}
+button{font:inherit;cursor:pointer}
+.seg button,.chip,.mini,.del{padding:10px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font-size:14px}
+.chip{border-radius:99px}
+.seg button.on,.chip.on{background:var(--acbg);color:var(--ac);border-color:var(--ac);font-weight:700}
+.btns{margin-top:10px}
+.btn{flex:1;padding:12px;border:1px solid var(--ac);border-radius:8px;background:var(--ac);color:var(--acfg);font-size:15px;font-weight:700}
+.btn.sec{background:var(--card);color:var(--ac)}
+.btn:disabled{opacity:.4;cursor:default}
+.plan{cursor:pointer}
+.plan.on{border:2px solid var(--ac)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--acbg);color:var(--ac);margin-bottom:6px}
+.big{font-size:18px;font-weight:700;margin-bottom:6px}
+ol{margin:6px 0 10px;padding-left:20px;font-size:13px}
+ol li{margin-bottom:6px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--bd)}
+.row span:first-child{color:var(--mu)}
+.pick{width:100%;margin-top:10px;padding:10px;border:1px solid var(--ac);border-radius:8px;background:var(--card);color:var(--ac);font-size:14px;font-weight:700}
+.plan.on .pick{background:var(--ac);color:var(--acfg)}
+.warn{background:var(--wnbg);color:var(--wn);padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:10px}
+.lnk{background:var(--acbg);color:var(--ac);padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:12px}
+.lnk .mini{margin-left:6px;padding:4px 10px;font-size:12px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
+.sum div{background:var(--acbg);border-radius:8px;padding:8px 10px}
+.sum span{display:block;font-size:12px;color:var(--mu)}
+details summary{cursor:pointer;font-size:14px}
+.vrow{border:1px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0}
+.vrow input{font-size:15px;padding:8px}
+.del{margin-top:8px;padding:6px 10px;color:var(--wn);font-size:13px}
+.mini{padding:8px 12px;font-size:13px}
+@media (max-width:560px){.sum{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>결제 업무 도우미</h1>
+<p class="sub">왼쪽에서 영수증 분할 순서를 계산하고 안을 고르면, 오른쪽 안내 문자에 결제금액과 포인트가 자동으로 들어갑니다. 수수료율과 업체만 고르면 바로 복사할 수 있습니다.</p>
+<div class="wrap">
+<section>
+  <div class="card">
+    <h2>영수증 · 적립 조건</h2>
+    <div class="grid">
+      <div><label for="tot">영수증 표시가 합계 (원)</label><input id="tot" type="text" inputmode="numeric" value="4,500,000"></div>
+      <div><label for="rate">매장 적립률</label><select id="rate"><option value="5">5%</option><option value="7" selected>7%</option><option value="7.5">7.5%</option><option value="10">10%</option></select></div>
+      <div class="full">
+        <label class="chk"><input id="dept" type="checkbox" checked> 백화점 추가 2% 진행 중</label>
+        <label class="chk"><input id="emp" type="checkbox"> 임직원카드 10% 할인</label>
+        <label class="chk"><input id="t7" type="checkbox"> 700만원 구간 포함</label>
+      </div>
+    </div>
+  </div>
+  <div class="seg"><button id="m1" type="button">포인트 전체 사용</button><button id="m2" type="button">포인트 남겨도 될 때</button></div>
+  <div id="out"></div>
+  <p class="note">사은 구간은 200 / 300 / 500 / 1,000만원(700만원 선택)이며 영수증 1장의 결제액(사용 포인트 포함) 기준입니다. 사은 포인트는 구간 금액 × 적립률로 결제 직후 지급되어 다음 영수증부터 쓸 수 있습니다. 구간 미달 잔액 영수증은 적립이 없고, 임직원 할인은 표시가에 적용해 원 단위 반올림했습니다. 실제 영수증과 대조해 확인해 주세요.</p>
+</section>
+
+<section class="stick">
+  <div class="card">
+    <h2>안내 문자</h2>
+    <div class="lnk" id="lnk"></div>
+    <div class="grid">
+      <div class="full"><label for="amt">제품 결제금액 (할인·배송비 적용 후, 원)</label><input id="amt" type="text" inputmode="numeric" maxlength="12"></div>
+      <div><label for="pts">차감할 사은 포인트 (P)</label><input id="pts" type="text" inputmode="numeric" maxlength="12" placeholder="없으면 비워두기"></div>
+      <div><label for="fee">오늘 상품권 수수료율 (%)</label><input id="fee" type="text" inputmode="decimal" maxlength="6" placeholder="예: 3.2"></div>
+    </div>
+    <label style="margin-top:12px">상품권 업체 (다시 누르면 해제)</label>
+    <div class="chips" id="chips"></div>
+    <div id="warn" style="margin-top:10px"></div>
+    <div class="sum" id="sum" hidden>
+      <div><span>상품권 구매 대상 금액</span><b id="sG">-</b></div>
+      <div><span>수수료</span><b id="sF">-</b></div>
+      <div><span>상품권 구매 이체금액</span><b id="sC">-</b></div>
+    </div>
+    <label for="msg" style="margin-top:10px">문자 내용 (직접 수정 가능, 입력값을 바꾸면 다시 만들어집니다)</label>
+    <textarea id="msg" placeholder="수수료율을 입력하면 안내 문자가 여기에 만들어집니다."></textarea>
+    <div class="btns">
+      <button class="btn" id="cpAll" type="button">전체 복사</button>
+      <button class="btn sec" id="cpAcc" type="button" disabled>계좌 안내만 복사</button>
+    </div>
+  </div>
+  <details class="card">
+    <summary>상품권 업체 정보 편집</summary>
+    <div id="vlist"></div>
+    <button class="mini" id="vadd" type="button">+ 업체 추가</button>
+    <button class="mini" id="vreset" type="button">기본값으로 되돌리기</button>
+    <p class="note">수정한 내용은 이 기기의 브라우저에 저장됩니다.</p>
+  </details>
+  <details class="card">
+    <summary>문구 설정</summary>
+    <div class="grid" style="margin-top:10px">
+      <div><label for="dc">제품 할인율 (%)</label><input id="dc" type="text" inputmode="decimal" value="10"></div>
+      <div><label for="er">사은 적립률 (%)</label><input id="er" type="text" inputmode="decimal" value="10"></div>
+      <div class="full"><label class="chk"><input id="ship" type="checkbox" checked> 문구에 배송비 적용 포함</label></div>
+    </div>
+  </details>
+  <p class="note">상품권 구매 대상 금액 = 제품 결제금액 − 포인트, 상품권 구매 이체금액 = 상품권 구매 대상 금액 × (1 − 수수료율), 원 단위 반올림. 발송 전 금액을 한 번 더 확인해 주세요.</p>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const won=n=>Math.round(n).toLocaleString("ko-KR")+"원";
+const num=s=>parseInt(String(s||"").replace(/\D/g,""))||0;
+const dec=s=>{const v=parseFloat(String(s||"").replace(/[^\d.]/g,""));return isNaN(v)?0:v};
+const trim=n=>String(+(+n).toFixed(2));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tl=t=>(t/1e4)+"만원대";
+const pct=r=>+(r*100).toFixed(2)+"%";
+const fmt=n=>n?n.toLocaleString("ko-KR"):"";
+const fmtEl=el=>{el.value=fmt(num(el.value))};
+
+/* ───── 1. 포인트 분할결제 계산 ───── */
+function dmin(t,m){let d=Math.ceil(t/m);while(Math.round(d*m)<t)d++;while(d>0&&Math.round((d-1)*m)>=t)d--;return d}
+function dmax(n,m){if(n===Infinity)return Infinity;let d=Math.ceil(n/m);while(Math.round(d*m)>=n)d--;while(Math.round((d+1)*m)<n)d++;return d}
+function solve(T,rate,m,tiers){
+  const res=[],MAXN=20;
+  const mins=tiers.map(t=>Math.ceil(dmin(t,m)/100)*100);
+  const maxs=tiers.map((t,i)=>tiers[i+1]===undefined?Infinity:Math.floor(dmax(tiers[i+1],m)/100)*100);
+  const earn=tiers.map(t=>Math.round(t*rate));
+  const Rcap=Math.floor(dmax(tiers[0],m)/100)*100;
+  (function rec(start,combo,sMin,sMax){
+    if(combo.length){
+      const R=Math.min(Rcap,T-sMin);
+      if(R>=0&&T-R<=sMax){
+        const seq=combo.slice().reverse();
+        let slack=T-R-sMin;
+        const ds=seq.map(i=>{const add=Math.min(slack,maxs[i]-mins[i]);slack-=add;return mins[i]+add});
+        const steps=[];let bal=0,P=0,U=0,C=0;
+        const pay=(d,i)=>{const a=Math.round(d*m),u=Math.min(bal,a),e=i===null?0:earn[i];
+          steps.push({d,a,u,c:a-u,e,tier:i===null?0:tiers[i],bal:bal-u+e});bal=bal-u+e;P+=e;U+=u;C+=a-u};
+        seq.forEach((i,k)=>pay(ds[k],i));
+        if(R>0)pay(R,null);
+        res.push({steps,P,U,C,left:bal,n:steps.length,rem:R>0});
+      }
+    }
+    if(combo.length>=MAXN)return;
+    for(let i=start;i<tiers.length;i++){
+      if(sMin+mins[i]>T)continue;
+      rec(i,combo.concat(i),sMin+mins[i],sMax+maxs[i]);
+    }
+  })(0,[],0,0);
+  return res;
+}
+const sU=a=>[...a].sort((x,y)=>y.U-x.U||y.P-x.P||x.n-y.n);
+const sP=a=>[...a].sort((x,y)=>y.P-x.P||y.U-x.U||x.n-y.n);
+const same=(a,b)=>a===b||(a.P===b.P&&a.U===b.U);
+
+let mode="all",plans=[],selIdx=0,manual=false;
+function renderCalc(){
+  const T=num($("tot").value),rate=(+$("rate").value+($("dept").checked?2:0))/100,m=$("emp").checked?0.9:1;
+  const tiers=$("t7").checked?[2e6,3e6,5e6,7e6,1e7]:[2e6,3e6,5e6,1e7];
+  const out=$("out");let h="";plans=[];
+  $("m1").classList.toggle("on",mode==="all");$("m2").classList.toggle("on",mode==="keep");
+  if(T%100){out.innerHTML='<div class="card">표시가 합계는 100원 단위로 입력해 주세요.</div>';return sync()}
+  const res=solve(T,rate,m,tiers);
+  if(!res.length){out.innerHTML='<div class="card">사은 구간(200만 이상) 조건을 충족하는 분할안이 없습니다. 금액이나 임직원 할인 여부를 확인해 주세요.</div>';return sync()}
+  const best=sU(res)[0],keep=sP(res.filter(r=>r.U>0))[0]||best;
+  if(mode==="all"){
+    const F=res.filter(r=>r.left===0||!r.rem);
+    if(F.length){
+      const fU=sU(F)[0],fP=sP(F.filter(r=>r.U>0))[0]||fU;
+      if(same(fP,fU))plans=[[fU,"전체 사용 · 사은적립 최대 · 카드 결제 최소"]];
+      else{plans=[[fP,"전체 사용 · 사은적립 최대"],[fU,"전체 사용 · 카드 결제 최소"]];
+        const dc=fP.C-fU.C;
+        h=`<div class="warn">사은적립 최대안은 카드 결제 최소안보다 사은적립이 ${won(fP.P-fU.P)} 많고${dc>0?`, 카드 결제는 ${won(dc)} 더 많습니다`:""}. 남는 포인트는 마지막 영수증에서 적립된 포인트입니다.</div>`}
+    }else{plans=[[best,"최대 차감안 · 남는 포인트 "+won(best.left)]];h='<div class="warn">포인트를 전부 쓰는 분할안이 없어 포인트 사용이 가장 많은 안을 보여줍니다.</div>'}
+  }else if(same(keep,best))plans=[[keep,"최대 사은적립안 · 최대 차감안"]];
+  else{plans=[[keep,"최대 사은적립안"],[best,"최대 차감안"]];
+    if(best.P<keep.P)h=`<div class="warn">최대 차감안은 영수증 수가 줄어 총 사은적립이 ${won(keep.P-best.P)} 줄어듭니다. 고객 동의가 필요합니다.</div>`}
+  if(selIdx>=plans.length)selIdx=0;
+  const em=m<1;
+  out.innerHTML=plans.map(([r,label],i)=>{
+    const lis=r.steps.map(s=>`<li><b>${s.tier?tl(s.tier)+" 영수증":"잔액 영수증(구간 미달)"} ${won(s.d)}</b>${em?` (할인 후 ${won(s.a)})`:""}<br>${s.u?`포인트 ${won(s.u)}`+(s.c?" + ":""):""}${s.c?`카드 ${won(s.c)}`:""} 결제${s.e?`<br>→ 사은 ${pct(rate)} 지급, ${won(s.e)} 적립 확인`:""}</li>`).join("");
+    return `<div class="card plan${i===selIdx?" on":""}" data-s="${i}"><span class="tag">${label}</span>
+    <div class="big">포인트 ${won(r.U)} 사용 · 카드 ${won(r.C)}</div><ol>${lis}</ol>
+    <div class="row"><span>총 사은적립 포인트</span><b>${won(r.P)}</b></div>
+    <div class="row"><span>사용 후 남은 포인트</span><b>${won(r.left)}</b></div>
+    <button class="pick" type="button">${i===selIdx?"문자에 적용됨 ✓":"이 안으로 문자 만들기"}</button></div>`}).join("")+h;
+  sync();
+}
+
+/* ───── 2. 계산 결과 → 문자 입력 연동 ───── */
+function sync(){
+  const p=plans[selIdx];
+  if(p&&!manual){const r=p[0];$("amt").value=fmt(r.steps.reduce((s,x)=>s+x.a,0));$("pts").value=fmt(r.U)}
+  $("lnk").innerHTML=manual?'수동 입력 중입니다.<button class="mini" id="relink" type="button">계산기 선택안 다시 적용</button>':p?"계산기에서 고른 안과 연동 중입니다. 결제금액과 포인트가 자동 입력됩니다.":"계산기에 안이 없어 직접 입력합니다.";
+  renderMsg();
+}
+
+/* ───── 3. 안내 문자 ───── */
+const DEFAULT_V=[
+ {n:"굿모닝상품권",bank:"IM뱅크",acc:"2559600",holder:"김정아"},
+ {n:"와우 상품권",bank:"IM뱅크",acc:"22262226",holder:"안경환 (글로벌페이)"}
+];
+const KEY="hpoint_gc_vendors_v1";
+let V=DEFAULT_V.map(v=>({...v})),selV=-1,lastAcc="";
+try{const s=localStorage.getItem(KEY);if(s){const a=JSON.parse(s);if(Array.isArray(a)&&a.length)V=a}}catch(e){}
+const saveV=()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}};
+
+function makeMsg(o){
+  const {A,f,pts,dc,ship,er,vendor}=o;
+  const G=A-pts;
+  const C=Math.round(G*(100-f)/100+1e-9);
+  const cond=dc>0&&ship?`${trim(dc)}% 할인과 배송비가 적용된 `:dc>0?`${trim(dc)}% 할인이 적용된 `:ship?"배송비가 적용된 ":"";
+  const head=`제품 결제금액은 ${cond}${won(A)}입니다.`;
+  const lp=pts>0?`여기서 사은 적립(${trim(er)}%) 포인트 ${pts.toLocaleString("ko-KR")}P를 즉시 차감해 결제를 하게 되면,`:"";
+  const l2=head+(lp?"\n"+lp:"");
+  const l3=`상품권 구매 대상 금액은 ${won(G)}이며, 오늘 수수료율 ${trim(f)}%가 적용됩니다.`;
+  const det=["■ 결제 내역",`제품 결제금액: ${won(A)}`];
+  if(pts>0)det.push(`포인트 차감: -${pts.toLocaleString("ko-KR")}P`);
+  det.push(`상품권 구매 대상 금액: ${won(G)}`,`수수료 차감(${trim(f)}%): -${won(G-C)}`,`상품권 구매 이체금액: ${won(C)}`);
+  const pay=`상품권 구매 이체금액 ${won(C)}은 ${vendor?"아래":"안내드리는"} 계좌로 입금해 주시면 됩니다. 입금이 확인되면 업체 기사님이 상품권을 매장으로 직접 배달해 주시며, 수령 후 결제가 진행됩니다.`;
+  let acc="";
+  if(vendor)acc=[`<${vendor.n}>`,`은행명 : ${vendor.bank}`,`계좌번호 : ${vendor.acc}`,`예금주 : ${vendor.holder}`,`이체금액 : ${won(C)}`].join("\n");
+  const text=["고객님, 서명 완료해 주신 부분 확인했습니다!\n결제 금액 안내드립니다.\n"+l2+"\n"+l3,det.join("\n"),pay].concat(acc?[acc]:[]).join("\n\n");
+  return {G,C,fee:G-C,text,acc};
+}
+function renderMsg(){
+  const A=num($("amt").value),f=dec($("fee").value),pts=num($("pts").value),warn=$("warn"),msg=$("msg");
+  warn.innerHTML="";$("sum").hidden=true;lastAcc="";$("cpAcc").disabled=true;
+  if(!A||!f){msg.value="";return}
+  if(f<=0||f>=100){warn.innerHTML='<div class="warn">수수료율은 0보다 크고 100보다 작은 값으로 입력해 주세요.</div>';msg.value="";return}
+  if(pts>=A){warn.innerHTML='<div class="warn">포인트가 결제금액 이상입니다. 금액을 확인해 주세요.</div>';msg.value="";return}
+  const r=makeMsg({A,f,pts,dc:dec($("dc").value),ship:$("ship").checked,er:dec($("er").value),vendor:V[selV]||null});
+  $("sG").textContent=won(r.G);$("sF").textContent="-"+won(r.fee);$("sC").textContent=won(r.C);$("sum").hidden=false;
+  msg.value=r.text;msg.style.height="auto";msg.style.height=Math.max(260,msg.scrollHeight+4)+"px";
+  lastAcc=r.acc;$("cpAcc").disabled=!r.acc;
+}
+function chips(){$("chips").innerHTML=V.map((v,i)=>`<button type="button" class="chip${i===selV?" on":""}" data-i="${i}">${esc(v.n)}</button>`).join("")}
+function vlist(){
+  $("vlist").innerHTML=V.map((v,i)=>`<div class="vrow"><div class="grid">
+    <div><label>업체명</label><input type="text" data-i="${i}" data-k="n" value="${esc(v.n)}"></div>
+    <div><label>은행명</label><input type="text" data-i="${i}" data-k="bank" value="${esc(v.bank)}"></div>
+    <div><label>계좌번호</label><input type="text" data-i="${i}" data-k="acc" value="${esc(v.acc)}"></div>
+    <div><label>예금주</label><input type="text" data-i="${i}" data-k="holder" value="${esc(v.holder)}"></div>
+    </div><button type="button" class="del" data-del="${i}">삭제</button></div>`).join("");
+}
+function copy(text,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent="복사됨 ✓";setTimeout(()=>btn.textContent=o,1500)};
+  const fb=()=>{const t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.focus();t.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(t)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();
+}
+
+/* ───── 이벤트 ───── */
+const recalc=()=>{selIdx=0;manual=false;renderCalc()};
+$("tot").addEventListener("input",()=>{fmtEl($("tot"));recalc()});
+["rate","dept","emp","t7"].forEach(id=>$(id).addEventListener("change",recalc));
+[["m1","all"],["m2","keep"]].forEach(([id,v])=>$(id).addEventListener("click",()=>{mode=v;recalc()}));
+$("out").addEventListener("click",e=>{const c=e.target.closest(".plan");if(!c)return;selIdx=+c.dataset.s;manual=false;renderCalc()});
+$("lnk").addEventListener("click",e=>{if(e.target.id==="relink"){manual=false;sync()}});
+["amt","pts"].forEach(id=>$(id).addEventListener("input",()=>{fmtEl($(id));manual=true;sync()}));
+$("fee").addEventListener("input",renderMsg);
+["dc","er","ship"].forEach(id=>$(id).addEventListener("input",renderMsg));
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const i=+b.dataset.i;selV=selV===i?-1:i;chips();renderMsg()});
+$("vlist").addEventListener("input",e=>{const t=e.target;if(t.dataset.k===undefined)return;V[+t.dataset.i][t.dataset.k]=t.value;saveV();chips();renderMsg()});
+$("vlist").addEventListener("click",e=>{const d=e.target.dataset.del;if(d===undefined)return;V.splice(+d,1);if(selV===+d)selV=-1;else if(selV>+d)selV--;saveV();vlist();chips();renderMsg()});
+$("vadd").addEventListener("click",()=>{V.push({n:"새 업체",bank:"",acc:"",holder:""});saveV();vlist();chips()});
+$("vreset").addEventListener("click",()=>{V=DEFAULT_V.map(v=>({...v}));selV=-1;saveV();vlist();chips();renderMsg()});
+$("cpAll").addEventListener("click",()=>{if($("msg").value)copy($("msg").value,$("cpAll"))});
+$("cpAcc").addEventListener("click",()=>{if(lastAcc)copy(lastAcc,$("cpAcc"))});
+
+chips();vlist();renderCalc();
+</script>
+</body>
+</html>
