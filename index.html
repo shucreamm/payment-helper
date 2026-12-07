@@ -252,6 +252,7 @@ function makeMsg(o){
 function renderMsg(){
   const A=num($("amt").value),f=dec($("fee").value),pts=num($("pts").value),warn=$("warn"),msg=$("msg");
   warn.innerHTML="";$("sum").hidden=true;lastAcc="";$("cpAcc").disabled=true;
+  $("sG").textContent="-";$("sF").textContent="-";$("sC").textContent="-";
   if(!A||!f){msg.value="";return}
   if(f<=0||f>=100){warn.innerHTML='<div class="warn">수수료율은 0보다 크고 100보다 작은 값으로 입력해 주세요.</div>';msg.value="";return}
   if(pts>=A){warn.innerHTML='<div class="warn">포인트가 결제금액 이상입니다. 금액을 확인해 주세요.</div>';msg.value="";return}
