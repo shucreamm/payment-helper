@@ -72,10 +72,10 @@ details summary{cursor:pointer;font-size:14px}
   <div class="card">
     <h2>영수증 · 적립 조건</h2>
     <div class="grid">
-      <div><label for="tot">영수증 표시가 합계 (원)</label><input id="tot" type="text" inputmode="numeric" value="4,500,000"></div>
+      <div><label for="tot">영수증 표시가 합계 (원)</label><input id="tot" type="text" inputmode="numeric" maxlength="14" placeholder="예: 4,500,000"></div>
       <div><label for="rate">사은 적립률</label><select id="rate"><option value="5">5%</option><option value="7" selected>7%</option><option value="7.5">7.5%</option><option value="10">10%</option><option value="12">12%</option></select></div>
       <div class="full">
-        <label class="chk"><input id="dept" type="checkbox" checked> 백화점 추가 2% 진행 중</label>
+        <label class="chk"><input id="dept" type="checkbox"> 백화점 추가 2% 진행 중</label>
         <label class="chk"><input id="emp" type="checkbox"> 임직원카드 10% 할인</label>
         <label class="chk"><input id="t7" type="checkbox"> 700만원 구간 포함</label>
       </div>
@@ -120,8 +120,8 @@ details summary{cursor:pointer;font-size:14px}
   <details class="card">
     <summary>문구 설정</summary>
     <div class="grid" style="margin-top:10px">
-      <div><label for="dc">제품 할인율 (%)</label><input id="dc" type="text" inputmode="decimal" value="10"></div>
-      <div><label for="er">사은 적립률 (%)</label><input id="er" type="text" inputmode="decimal" value="10"></div>
+      <div><label for="dc">제품 할인율 (%)</label><input id="dc" type="text" inputmode="decimal" maxlength="6" placeholder="예: 10"></div>
+      <div><label for="er">사은 적립률 (%)</label><input id="er" type="text" inputmode="decimal" maxlength="6" placeholder="왼쪽 적립률 자동 반영"></div>
       <div class="full"><label class="chk"><input id="ship" type="checkbox" checked> 문구에 배송비 적용 포함</label></div>
     </div>
   </details>
@@ -183,6 +183,7 @@ function renderCalc(){
   const tiers=$("t7").checked?[2e6,3e6,5e6,7e6,1e7]:[2e6,3e6,5e6,1e7];
   const out=$("out");let h="";plans=[];
   $("m1").classList.toggle("on",mode==="all");$("m2").classList.toggle("on",mode==="keep");
+  if(!T){out.innerHTML='<div class="card">영수증 표시가 합계를 입력하면 분할결제 순서가 여기에 표시됩니다.</div>';return sync()}
   if(T%100){out.innerHTML='<div class="card">표시가 합계는 100원 단위로 입력해 주세요.</div>';return sync()}
   const res=solve(T,rate,m,tiers);
   if(!res.length){out.innerHTML='<div class="card">사은 구간(200만 이상) 조건을 충족하는 분할안이 없습니다. 금액이나 임직원 할인 여부를 확인해 주세요.</div>';return sync()}
@@ -215,7 +216,8 @@ function renderCalc(){
 function sync(){
   const p=plans[selIdx];
   if(p&&!manual){const r=p[0];$("amt").value=fmt(r.steps.reduce((s,x)=>s+x.a,0));$("pts").value=fmt(r.U)}
-  $("lnk").innerHTML=manual?'수동 입력 중입니다.<button class="mini" id="relink" type="button">계산기 선택안 다시 적용</button>':p?"계산기에서 고른 안과 연동 중입니다. 결제금액과 포인트가 자동 입력됩니다.":"계산기에 안이 없어 직접 입력합니다.";
+  else if(!manual){$("amt").value="";$("pts").value=""}
+  $("lnk").innerHTML=manual?'수동 입력 중입니다.<button class="mini" id="relink" type="button">계산기 선택안 다시 적용</button>':p?"계산기에서 고른 안과 연동 중입니다. 결제금액과 포인트가 자동 입력됩니다.":num($("tot").value)?"계산기에 안이 없어 직접 입력합니다.":"표시가 합계를 입력하면 결제금액과 포인트가 자동으로 채워집니다.";
   renderMsg();
 }
 
@@ -253,7 +255,8 @@ function renderMsg(){
   if(!A||!f){msg.value="";return}
   if(f<=0||f>=100){warn.innerHTML='<div class="warn">수수료율은 0보다 크고 100보다 작은 값으로 입력해 주세요.</div>';msg.value="";return}
   if(pts>=A){warn.innerHTML='<div class="warn">포인트가 결제금액 이상입니다. 금액을 확인해 주세요.</div>';msg.value="";return}
-  const r=makeMsg({A,f,pts,dc:dec($("dc").value),ship:$("ship").checked,er:dec($("er").value),vendor:V[selV]||null});
+  const erRaw=$("er").value.trim(),er=erRaw===""?(+$("rate").value+($("dept").checked?2:0)):dec(erRaw);
+  const r=makeMsg({A,f,pts,dc:dec($("dc").value),ship:$("ship").checked,er,vendor:V[selV]||null});
   $("sG").textContent=won(r.G);$("sF").textContent="-"+won(r.fee);$("sC").textContent=won(r.C);$("sum").hidden=false;
   msg.value=r.text;msg.style.height="auto";msg.style.height=Math.max(260,msg.scrollHeight+4)+"px";
   lastAcc=r.acc;$("cpAcc").disabled=!r.acc;
@@ -293,7 +296,7 @@ $("vreset").addEventListener("click",()=>{V=DEFAULT_V.map(v=>({...v}));selV=-1;s
 $("cpAll").addEventListener("click",()=>{if($("msg").value)copy($("msg").value,$("cpAll"))});
 $("cpAcc").addEventListener("click",()=>{if(lastAcc)copy(lastAcc,$("cpAcc"))});
 
-chips();vlist();syncEr();renderCalc();
+chips();vlist();renderCalc();
 </script>
 </body>
 </html>
