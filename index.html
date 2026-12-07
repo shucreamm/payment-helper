@@ -275,8 +275,10 @@ function copy(text,btn){
 
 /* ───── 이벤트 ───── */
 const recalc=()=>{selIdx=0;manual=false;renderCalc()};
+const syncEr=()=>{$("er").value=trim(+$("rate").value+($("dept").checked?2:0))};
 $("tot").addEventListener("input",()=>{fmtEl($("tot"));recalc()});
-["rate","dept","emp","t7"].forEach(id=>$(id).addEventListener("change",recalc));
+["rate","dept"].forEach(id=>$(id).addEventListener("change",()=>{syncEr();recalc()}));
+["emp","t7"].forEach(id=>$(id).addEventListener("change",recalc));
 [["m1","all"],["m2","keep"]].forEach(([id,v])=>$(id).addEventListener("click",()=>{mode=v;recalc()}));
 $("out").addEventListener("click",e=>{const c=e.target.closest(".plan");if(!c)return;selIdx=+c.dataset.s;manual=false;renderCalc()});
 $("lnk").addEventListener("click",e=>{if(e.target.id==="relink"){manual=false;sync()}});
@@ -291,7 +293,7 @@ $("vreset").addEventListener("click",()=>{V=DEFAULT_V.map(v=>({...v}));selV=-1;s
 $("cpAll").addEventListener("click",()=>{if($("msg").value)copy($("msg").value,$("cpAll"))});
 $("cpAcc").addEventListener("click",()=>{if(lastAcc)copy(lastAcc,$("cpAcc"))});
 
-chips();vlist();renderCalc();
+chips();vlist();syncEr();renderCalc();
 </script>
 </body>
 </html>
